@@ -46,6 +46,7 @@ The \texttt{main.tex} file sets the class, margins, packages, and document profi
 
 \usepackage{lipsum}     % dummy text (remove for real report)
 \usepackage{natbib}     % author-year citations
+\setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % three-line tables
 
 \setcounter{secnumdepth}{3}
@@ -272,7 +273,16 @@ At the end of the main file:
 \bibliography{bib/mybiblio}
 \end{verbatim}
 
-\texttt{plainnat} is author--year and close to APA. For strict APA 6th, replace it with a dedicated APA style such as \texttt{biblatex-apa} (requires changing from BibTeX to Biber).
+The APA author--date style requires \textbf{round} brackets, so \texttt{main.tex} must set the citation delimiters:
+
+\begin{verbatim}
+\usepackage{natbib}
+\setcitestyle{round}   % (Author, Year) instead of [Author, Year]
+\end{verbatim}
+
+Without \texttt{\string\setcitestyle\string{round\string}} the default \texttt{natbib} delimiter is square, which renders \texttt{[Author, Year]} and does not comply with APA 6th. Do not remove that line.
+
+\texttt{plainnat} is author--year and close to APA, but not identical. For strict APA 6th output, replace it with a dedicated APA style such as \texttt{biblatex-apa} (requires changing from BibTeX to Biber).
 
 \section{List of Symbols and List of Abbreviations}
 

@@ -19,12 +19,13 @@
 %---------------------------------------------------------%
 \usepackage{lipsum}     % dummy text
 \usepackage{natbib}     % author-year citations
+\setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % professional three-line tables
 \usepackage{caption}    % \captionof for tables in markdown
 \usepackage{pgfgantt}   % Gantt charts (for appendix)
 \usepackage{pdflscape}  % landscape pages (for appendix)
 \usepackage{tikz}        % flowcharts and diagrams
-\usetikzlibrary{arrows.meta,shapes.geometric}
+\usetikzlibrary{arrows.meta,shapes.geometric,positioning}
 
 % Markdown package
 \usepackage[
@@ -190,7 +191,7 @@
     % Appendix A - landscape page
     \begin{landscape}
     \umpAppendix{Project Gantt Chart}
-    The project schedule for PSM 1 and PSM 2 is shown below.
+    %The project schedule for PSM 1 and PSM 2 is shown below.
     \begin{figure}[htbp]
         \centering
         \input{gantt-psm}
