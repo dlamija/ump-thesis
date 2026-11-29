@@ -94,9 +94,13 @@ The preliminaries are assembled in this order:
 \frontmatter               % roman page numbers start here
 \maketitle                 % title page
 
-% \umpCopyright{0}{0}{1}   % Declaration of Thesis and Copyright
-                            % {CONFIDENTIAL}{RESTRICTED}{OPEN ACCESS}
-% \umpLibLetter{RESTRICTED}{2}{Reason 1}{Reason 2}{Reason 3}
+% Thesis classification: choose ONE, then two commands
+\setOpenAccess             % or \setConfidential{2}{r1}{r2}{r3}
+                           % or \setRestricted{2}{r1}{r2}{r3}
+\umpCopyright              % declaration page (ticks follow classification)
+\umpDeclarationLetter      % letter page: only for CONFIDENTIAL/RESTRICTED
+                           % (skipped automatically for OPEN ACCESS)
+
 % \umpSvDeclaration         % Supervisor's Declaration
 % \umpStudDeclaration       % Student's Declaration
 
@@ -375,7 +379,7 @@ be written in a single paragraph, on one page only, with single
 line spacing. ...
 \end{verbatim}
 
-The class environments handle the heading (ABSTRAK / ABSTRACT / DEDICATION / ACKNOWLEDGEMENTS), spacing, page break, and the Table of Contents entry exactly as they do in the pure \LaTeX{} workflow. Each Markdown block in \texttt{main.tex} is followed by its commented-out \texttt{\string\input} equivalent, so students who prefer the pure \LaTeX{} workflow can see at a glance which lines to switch:
+\textbf{LaTeX note.} The class environments handle the heading (ABSTRAK / ABSTRACT / DEDICATION / ACKNOWLEDGEMENTS), spacing, page break, and the Table of Contents entry exactly as they do in the pure \LaTeX{} workflow. Each Markdown block in \texttt{main.tex} is followed by its commented-out \texttt{\string\input} equivalent, so students who prefer the pure \LaTeX{} workflow can see at a glance which lines to switch:
 
 \begin{verbatim}
 \begin{dedication}
@@ -384,6 +388,21 @@ The class environments handle the heading (ABSTRAK / ABSTRACT / DEDICATION / ACK
 % Alternative: fully LaTeX workflow
 % \input{tex/dedication}
 \end{verbatim}
+
+\subsection{Thesis Classification and Declaration}
+
+The class manages the thesis classification. Choose one classification, then call the two commands:
+
+\begin{verbatim}
+\setOpenAccess
+% or \setConfidential{years}{Reason one}{Reason two}{Reason three}
+% or \setRestricted{years}{Reason one}{Reason two}{Reason three}
+
+\umpCopyright           % declaration page with the matching tick
+\umpDeclarationLetter   % letter page: CONFIDENTIAL/RESTRICTED only
+\end{verbatim}
+
+The declaration page ticks the classification automatically, and the Thesis Declaration Letter is skipped for OPEN ACCESS. The legacy form \texttt{\string\umpCopyright\string{0\string}\string{0\string}\string{1\string}} is still accepted.
 
 \subsection{Markdown Syntax Mapping}
 

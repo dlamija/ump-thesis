@@ -79,10 +79,20 @@
     \umpCoverPage
 
     % [3.2.1](1) Declaration of Thesis and Copyright
-     \umpCopyright{0}{0}{1}  % {CONFIDENTIAL}{RESTRICTED}{OPEN ACCESS}
+    % Choose ONE classification, then call the two commands below.
+    % The Thesis Declaration Letter is produced for CONFIDENTIAL and
+    % RESTRICTED; it is skipped automatically for OPEN ACCESS.
+    %
+    %   \setOpenAccess
+    %   \setConfidential{years}{Reason one}{Reason two}{Reason three}
+    %   \setRestricted{years}{Reason one}{Reason two}{Reason three}
+    %
+    \setOpenAccess
+    \umpCopyright
+    \umpDeclarationLetter
 
-    % [3.2.1](1) Thesis Declaration Letter, if required
-    \umpLibLetter{RESTRICTED}{2}{Reason 1}{Reason 2}{Reason 3}
+    % Legacy form still works if you prefer it:
+    % \umpCopyright{0}{0}{1}   % {CONFIDENTIAL}{RESTRICTED}{OPEN ACCESS}
 
     % [3.2.1](2) Supervisor's Declaration
     \umpSvDeclaration

@@ -285,8 +285,58 @@
 % 2016 Verified Thesis Declaration form
 % - Times New Roman 12
 %---------------------------------------------------------%
-\newcommand{\umpCopyright}[3]{%
-	%{1.CONFIDENTIAL,2.RESTRICTED,3.OPEN ACCESS}
+%---------------------------------------------------------%
+%   Thesis Classification State [Start]
+%---------------------------------------------------------%
+% Usage in main.tex:
+%   \setOpenAccess
+%   \setConfidential{2}{Reason one}{Reason two}{Reason three}
+%   \setRestricted{2}{Reason one}{Reason two}{Reason three}
+% Then call \umpCopyright once. The Thesis Declaration Letter is
+% generated automatically for CONFIDENTIAL and RESTRICTED only.
+%---------------------------------------------------------%
+\def\@umpclass{OPEN ACCESS}
+\def\@umpyears{2}
+\def\@umpreasoni{}
+\def\@umpreasonii{}
+\def\@umpreasoniii{}
+
+\newcommand{\setOpenAccess}{%
+    \def\@umpclass{OPEN ACCESS}%
+    \def\@umpyears{0}%
+    \def\@umpreasoni{}\def\@umpreasonii{}\def\@umpreasoniii{}%
+}
+\newcommand{\setConfidential}[4]{%
+    \def\@umpclass{CONFIDENTIAL}%
+    \def\@umpyears{#1}%
+    \def\@umpreasoni{#2}\def\@umpreasonii{#3}\def\@umpreasoniii{#4}%
+}
+\newcommand{\setRestricted}[4]{%
+    \def\@umpclass{RESTRICTED}%
+    \def\@umpyears{#1}%
+    \def\@umpreasoni{#2}\def\@umpreasonii{#3}\def\@umpreasoniii{#4}%
+}
+\newcommand{\umpDeclarationLetter}{%
+    \def\@umpisopenchk{OPEN ACCESS}%
+    \ifx\@umpclass\@umpisopenchk\else
+        \umpLibLetter{\@umpclass}{\@umpyears}{\@umpreasoni}{\@umpreasonii}{\@umpreasoniii}%
+    \fi
+}
+%---------------------------------------------------------%
+%   Thesis Classification State [End]
+%---------------------------------------------------------%
+
+\newcommand{\umpCopyright}{%
+	\@ifnextchar\bgroup{\umpCopyrightLegacy}{\umpCopyrightAuto}%
+}
+\newcommand{\umpCopyrightLegacy}[3]{%
+	% Legacy form \umpCopyright{0}{0}{1}: {CONFIDENTIAL}{RESTRICTED}{OPEN ACCESS}
+	\ifnum #1=1\setConfidential{2}{}{}{}%
+	\else\ifnum #2=1\setRestricted{2}{}{}{}%
+	\else\setOpenAccess\fi\fi
+	\umpCopyrightAuto
+}
+\newcommand{\umpCopyrightAuto}{%
 	\thispagestyle{empty}
 	\begin{center}
   		\bfseries \MakeUppercase{\@umpfullname} \vspace{-.5em}\vspace{0pt}
@@ -295,13 +345,17 @@
    	\begingroup
   		\linespread{1}\selectfont
   		%\addcontentsline{toc}{chapter}{\MakeUppercase{Thesis Confidential Status}}
-		\ifnum #1=1\def\@ctick{$\checkmark$}
+		\def\@umpisconf{0}\def\@umpisrestr{0}\def\@umpisopen{0}%
+		\def\@ctmp{CONFIDENTIAL}\ifx\@umpclass\@ctmp\def\@umpisconf{1}\fi
+		\def\@rtmp{RESTRICTED}\ifx\@umpclass\@rtmp\def\@umpisrestr{1}\fi
+		\def\@otmp{OPEN ACCESS}\ifx\@umpclass\@otmp\def\@umpisopen{1}\fi
+		\ifnum\@umpisconf=1\def\@ctick{$\checkmark$}
 		\else\def\@ctick{}
 		\fi
-		\ifnum #2=1\def\@rtick{$\checkmark$}
+		\ifnum\@umpisrestr=1\def\@rtick{$\checkmark$}
 		\else\def\@rtick{}
 		\fi
-		\ifnum #3=1\def\@oatick{$\checkmark$}
+		\ifnum\@umpisopen=1\def\@oatick{$\checkmark$}
 		\else\def\@oatick{}
 		\fi
 
