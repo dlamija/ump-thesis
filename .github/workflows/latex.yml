@@ -1,0 +1,96 @@
+name: Build Thesis PDF
+
+# CI membina main.tex dalam mod yang dipilih oleh SATU baris dalam main.tex:
+#     \umpWorkflow{latex} | {markdown} | {pandoc}
+# Tiada nilai lalai: mod yang hilang atau tidak dikenali menggagalkan job.
+
+on:
+  push:
+    paths:
+      - 'main.tex'
+      - 'umpthesis.cls'
+      - 'md/**'
+      - 'tex/**'
+      - 'Makefile'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'main.tex'
+      - 'umpthesis.cls'
+      - 'md/**'
+      - 'tex/**'
+      - 'Makefile'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Baca mod daripada baris aktif tunggal. Jika tiada baris, $WF kosong
+      # dan case di bawah menolaknya — kita tidak pernah pilih mod secara senyap.
+      - name: Detect writing mode
+        run: |
+          WF=$(grep -oE '\\umpWorkflow\{[a-z]+\}' main.tex | head -1 | sed 's/.*{\(.*\)}/\1/')
+          case "$WF" in
+            latex|markdown|pandoc) ;;
+            *)
+              echo "::error::Invalid or missing \\umpWorkflow{...} in main.tex (got: '$WF'). Expected latex, markdown or pandoc."
+              exit 1
+              ;;
+          esac
+          echo "Mode: $WF"
+          echo "WORKFLOW=$WF" >> "$GITHUB_ENV"
+
+      # Pandoc TIDAK preinstalasi pada imej runner GitHub. Kita pasang versi
+      # yang dipin (3.1.11) daripada tarball release, bukan r-lib/setup-pandoc,
+      # kerana setup-pandoc memasang binaan lebih lama daripada 2.11 yang
+      # menolak flag yang digunakan Makefile.
+      - name: Install Pandoc
+        if: env.WORKFLOW == 'pandoc'
+        env:
+          PANDOC_VERSION: '3.1.11'
+        run: |
+          curl -sSL -o /tmp/pandoc.tar.gz \
+            "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz"
+          sudo tar xzf /tmp/pandoc.tar.gz -C /usr/local --strip-components=1
+          pandoc --version
+
+      # Hanya mod pandoc menjana gen/*.tex daripada md/*.md.
+      - name: Generate LaTeX from Markdown
+        if: env.WORKFLOW == 'pandoc'
+        run: make md
+
+      # Mod markdown guna pakej LaTeX `markdown`, yang perlu LuaLaTeX dan
+      # -shell-escape. Tiada pandoc diperlukan di sini.
+      - name: Build PDF (markdown)
+        if: env.WORKFLOW == 'markdown'
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          latexmk_use_lualatex: true
+          latexmk_shell_escape: true
+
+      # Mod latex: pdfLaTeX biasa, tiada shell-escape, tiada pandoc.
+      - name: Build PDF (latex)
+        if: env.WORKFLOW == 'latex'
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+
+      # Mod pandoc: gen/*.tex sudah dijana di atas; bina dengan pdfLaTeX.
+      - name: Build PDF (pandoc)
+        if: env.WORKFLOW == 'pandoc'
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+
+      - name: Upload PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-pdf-${{ env.WORKFLOW }}
+          path: main.pdf
+          if-no-files-found: ignore
