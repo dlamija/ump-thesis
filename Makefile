@@ -19,11 +19,14 @@ GEN_TEX  := $(patsubst $(MD_DIR)/%.md,$(GEN_DIR)/%.tex,$(MD_FILES))
 
 # --top-level-division=chapter : '#' jadi \chapter{...}
 # --natbib                     : [@key] jadi \citep{key}
-# --syntax-highlighting=none   : elak pakage Shaded/Highlighting
+# Highlighting: '--syntax-highlighting' hanya wujud dalam pandoc yang lebih
+# baharu; pandoc 3.1.11 menolaknya (Unknown option). Kesan sekali sahaja.
+PANDOC_HL := $(shell $(PANDOC) --help 2>/dev/null | grep -q -- '--syntax-highlighting' && echo --syntax-highlighting=none || echo --no-highlight)
+
 PANDOC_FLAGS := -f markdown -t latex \
                 --top-level-division=chapter \
                 --natbib \
-                --syntax-highlighting=none
+                $(PANDOC_HL)
 
 .PHONY: all md pdf clean distclean
 
