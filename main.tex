@@ -4,6 +4,16 @@
 %---------------------------------------------------------%
 \documentclass[english]{umpthesis}
 
+% ---- WAJIB: pilih sumber penulisan; satu baris aktif sahaja ----
+%   lalai  : latex -> tex/<nama>.tex (fail komited, jadi klon baharu boleh
+%            terus dibina dengan pdflatex tanpa alat tambahan; ini juga yang
+%            boleh dilakukan Overleaf)
+%   markdown-pandoc : md/<nama>.md -> gen/<nama>.tex; jalankan `make md`
+%            dahulu (perlu pandoc dipasang), kerana gen/ tidak dikomit
+%   markdown-luatex : md/<nama>.md terus melalui pakej markdown LaTeX;
+%            perlu LuaLaTeX dan -shell-escape
+\umpWorkflow{latex}
+
 % [Thesis Guide 2019, Table 2.3] Margin Specifications
 \geometry{
     top=25mm,
@@ -21,22 +31,12 @@
 \usepackage{natbib}     % author-year citations
 \setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % professional three-line tables
-\usepackage{caption}    % \captionof for tables in markdown
+\usepackage{caption}    % \captionof for tables
+\usepackage{soul}       % markdown ~~strikethrough~~ -> \st (pandoc output)
 \usepackage{pgfgantt}   % Gantt charts (for appendix)
 \usepackage{pdflscape}  % landscape pages (for appendix)
 \usepackage{tikz}        % flowcharts and diagrams
 \usetikzlibrary{arrows.meta,shapes.geometric,positioning}
-
-% Markdown package
-\usepackage[
-    smartEllipses,
-    texMathDollars,
-    texComments,
-    rawAttribute,
-    citations,
-    pipeTables,
-    fancyLists
-]{markdown}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -107,32 +107,24 @@
     % [3.2.2] Title Page
     \maketitle
 
-    % [3.2.3] Dedication (Optional) - marker in main, text in md/
+    % [3.2.3] Dedication (Optional)
     \begin{dedication}
-        \markdownInput{md/dedication.md}
+        \umpFrontmatter{dedication}
     \end{dedication}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/dedication}
 
-    % [3.2.4] Acknowledgements - marker in main, text in md/
+    % [3.2.4] Acknowledgements
     \begin{acknowledge}
-        \markdownInput{md/acknowledgement.md}
+        \umpFrontmatter{acknowledgement}
     \end{acknowledge}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/acknowledgement}
 
-    % [3.2.5] ABSTRAK then ABSTRACT - marker in main, text in md/
+    % [3.2.5] ABSTRAK then ABSTRACT
     \begin{abstrak}
-        \markdownInput{md/abstrak.md}
+        \umpFrontmatter{abstrak}
     \end{abstrak}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/abstrak}
 
     \begin{abstract}
-        \markdownInput{md/abstract.md}
+        \umpFrontmatter{abstract}
     \end{abstract}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/abstract}
 
     % [3.2.6] Table of Contents
     % Option [a] = wide spacing between entries (blank line between entries)
@@ -154,21 +146,12 @@
     % List of Appendices
     \listofappendices
     
-    % [3.3] Main Text - Markdown chapters
-    % Pelajar boleh tulis bab dalam Markdown (md/*.md).
-    % Jika nak guna LaTeX penuh, komen \markdownInput dan
-    % buka semula \input{tex/...} di bawah.
+    % [3.3] Main Text
     \mainmatter
 
-    \markdownInput{md/introduction.md}
-    \markdownInput{md/literature.md}
-    \markdownInput{md/methodologies.md}
-
-    % [3.3] Main Text - alternative: fully LaTeX chapters
-    % \input{tex/introduction}
-    % \input{tex/literature}
-    % \input{tex/methodologies}
-    % (List of abbreviations may also be filled in tex/abbrevia.tex)
+    \umpChapter{introduction}
+    \umpChapter{literature}
+    \umpChapter{methodologies}
 
 % [3.5] References (APA author-year)
     \bibliographystyle{plainnat}

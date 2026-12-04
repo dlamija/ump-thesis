@@ -16,5 +16,17 @@
 build/
 .texpadtmp/
 
+# Markdown -> LaTeX (dijana oleh `make md`, jangan commit)
+gen/
+_markdown_main/
+*.sym
+*.abbr
+*.app
+*.markdown.*
+main.luabridge.lua
+
 # Fail sistem macOS
 .DS_Store
+
+# Superpowers SDD scratch (bukan untuk commit)
+.superpowers/
