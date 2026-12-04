@@ -35,26 +35,29 @@ Writing workflows
 
 One switch in `main.tex` chooses where the report body comes from:
 
-    \umpWorkflow{latex}      % tex/<name>.tex
+    \umpWorkflow{latex}      % tex/<name>.tex      <- default
     \umpWorkflow{markdown}   % md/<name>.md, read by the `markdown` package (LuaLaTeX)
     \umpWorkflow{pandoc}     % md/<name>.md -> gen/<name>.tex via pandoc
+
+The default is `latex`: `tex/` is committed, so a fresh clone builds with
+plain `pdflatex` and no extra tools — which is also what Overleaf can do.
 
 Keep exactly ONE active line; comment out the others with `%`. The class
 turns `\umpChapter{introduction}` and `\umpFrontmatter{dedication}` into the
 right source call for the selected mode. A missing source file stops the
 build with an error naming the expected file.
 
-latex — plain LaTeX
--------------------
-Write `tex/*.tex`. No Markdown, no pandoc, no pre-generation. This is the
-mode to use on Overleaf, which cannot run pandoc.
+latex — plain LaTeX (default)
+-----------------------------
+Write `tex/*.tex`. No Markdown, no pandoc, no pre-generation. Builds
+anywhere with pdfLaTeX, including Overleaf.
 
 markdown — `markdown` package at compile time
 ---------------------------------------------
 Write `md/*.md`. The class loads the `markdown` package and reads `md/` while
-compiling. This needs LuaLaTeX (not pdfLaTeX); `.latexmkrc` already selects
-`-shell-escape` for every engine. Pipe tables are limited and there is no
-`longtable`.
+compiling. This needs LuaLaTeX (not pdfLaTeX) plus `-shell-escape`;
+`.latexmkrc` already enables `-shell-escape` for every engine. Pipe tables
+are limited and there is no `longtable`.
 
 pandoc — md/ -> gen/ before compiling
 -------------------------------------
@@ -63,9 +66,10 @@ Write `md/*.md`, generate LaTeX, then compile:
     make md     # md/*.md -> gen/*.tex
     make pdf    # makes gen/ (pandoc mode only), then latexmk -> main.pdf
 
-`gen/` is git-ignored, so run `make md` once after cloning. `make pdf` only
-depends on `md` when `main.tex` selects pandoc; in latex and markdown mode it
-builds without pandoc installed. Supported/pinned pandoc version: 3.1.11.
+Choosing pandoc means running `make md` first (pandoc must be installed),
+because `gen/` is git-ignored. `make pdf` only depends on `md` when
+`main.tex` selects pandoc; latex and markdown mode build without pandoc.
+Supported/pinned pandoc version: 3.1.11.
 
 Advantages of this mode:
  - pipe tables become real `longtable` + `booktabs` (three-line tables,
@@ -73,9 +77,9 @@ Advantages of this mode:
  - `[@key]` becomes `\citep{key}` via `--natbib`
  - `#` becomes `\chapter{...}` via `--top-level-division=chapter`
 
-On Overleaf, either switch to `latex` mode and write `tex/`, or run
-`make md` locally and commit the generated `gen/*.tex` files (remove `gen/`
-from `.gitignore` in that case) — Overleaf cannot run pandoc itself.
+If you cannot run pandoc (for example on Overleaf), use the default `latex`
+mode, or run `make md` on a machine that has pandoc and commit the generated
+`gen/*.tex` files (remove `gen/` from `.gitignore` in that case).
 
 Raw LaTeX escape hatch
 ----------------------

@@ -5,10 +5,14 @@
 \documentclass[english]{umpthesis}
 
 % ---- WAJIB: pilih sumber penulisan; satu baris aktif sahaja ----
-%   latex    -> tex/<nama>.tex
-%   markdown -> md/<nama>.md melalui pakej markdown (LuaLaTeX)
-%   pandoc   -> md/<nama>.md -> gen/<nama>.tex (jalankan `make md`)
-\umpWorkflow{pandoc}
+%   lalai  : latex -> tex/<nama>.tex (fail komited, jadi klon baharu boleh
+%            terus dibina dengan pdflatex tanpa alat tambahan; ini juga yang
+%            boleh dilakukan Overleaf)
+%   pandoc : md/<nama>.md -> gen/<nama>.tex; jalankan `make md` dahulu
+%            (perlu pandoc dipasang), kerana gen/ tidak dikomit
+%   markdown: md/<nama>.md terus melalui pakej markdown LaTeX; perlu
+%            LuaLaTeX dan -shell-escape
+\umpWorkflow{latex}
 
 % [Thesis Guide 2019, Table 2.3] Margin Specifications
 \geometry{
