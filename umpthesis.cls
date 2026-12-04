@@ -273,6 +273,37 @@
 %---------------------------------------------------------%
 
 %---------------------------------------------------------%
+%   Mod penulisan: latex | markdown | pandoc               %
+%---------------------------------------------------------%
+\newcommand{\ump@workflow}{pandoc}%  lalai
+\def\ump@wf@latex{latex}
+\def\ump@wf@markdown{markdown}
+\def\ump@wf@pandoc{pandoc}
+
+\newcommand{\umpWorkflow}[1]{%
+  \gdef\ump@workflow{#1}%
+  \ifx\ump@workflow\ump@wf@pandoc
+    \RequirePackage{longtable}%
+    \providecommand{	ightlist}{%
+      \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}%
+    \newcommand{\umpChapter}[1]{\input{gen/##1}}%
+    \newcommand{\umpFrontmatter}[1]{\input{gen/##1}}%
+  \else\ifx\ump@workflow\ump@wf@markdown
+    \RequirePackage[smartEllipses,texMathDollars,texComments,%
+                    rawAttribute,citations,pipeTables,fancyLists]{markdown}%
+    \newcommand{\umpChapter}[1]{\markdownInput{md/##1.md}}%
+    \newcommand{\umpFrontmatter}[1]{\markdownInput{md/##1.md}}%
+  \else\ifx\ump@workflow\ump@wf@latex
+    \newcommand{\umpChapter}[1]{\input{tex/##1}}%
+    \newcommand{\umpFrontmatter}[1]{\input{tex/##1}}%
+  \else
+    \PackageError{umpthesis}%
+      {Mod penulisan '\ump@workflow' tidak dikenali}%
+      {Guna \string\umpWorkflow{latex}, {markdown} atau {pandoc}.}%
+  \fi\fi\fi
+}
+
+%---------------------------------------------------------%
 % 	UMP Copyright Declaration [Start]
 %---------------------------------------------------------%
 % [3.2.1] Declaration 
