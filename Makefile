@@ -7,7 +7,7 @@
 #                                                          #
 #  Mod dibaca daripada baris aktif \umpWorkflow{...} dalam  #
 #  main.tex (komen % diabaikan). Hanya mod pandoc bergantung #
-#  pada pandoc; mod latex/markdown tidak memerlukannya.      #
+#  pada pandoc; mod latex/luatex tidak memerlukannya.        #
 #---------------------------------------------------------#
 
 PANDOC   ?= pandoc

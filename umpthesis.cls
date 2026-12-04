@@ -273,11 +273,11 @@
 %---------------------------------------------------------%
 
 %---------------------------------------------------------%
-%   Mod penulisan: latex | markdown | pandoc               %
+%   Mod penulisan: latex | luatex | pandoc                 %
 %---------------------------------------------------------%
 \newcommand{\ump@workflow}{pandoc}%  lalai
 \def\ump@wf@latex{latex}
-\def\ump@wf@markdown{markdown}
+\def\ump@wf@luatex{luatex}
 \def\ump@wf@pandoc{pandoc}
 
 \newcommand{\umpWorkflow}[1]{%
@@ -292,29 +292,29 @@
         {\PackageError{umpthesis}%
           {Fail sumber 'gen/##1.tex' tidak dijumpai (mod pandoc); jalankan 'make md' atau pilih mod lain}%
           {Jalankan 'make md' untuk menjana gen/ daripada md/, atau pilih
-           \string\umpWorkflow{latex} atau \string\umpWorkflow{markdown}.}}}%
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{luatex}.}}}%
     \newcommand{\umpFrontmatter}[1]{%
       \IfFileExists{gen/##1.tex}%
         {\input{gen/##1}}%
         {\PackageError{umpthesis}%
           {Fail sumber 'gen/##1.tex' tidak dijumpai (mod pandoc); jalankan 'make md' atau pilih mod lain}%
           {Jalankan 'make md' untuk menjana gen/ daripada md/, atau pilih
-           \string\umpWorkflow{latex} atau \string\umpWorkflow{markdown}.}}}%
-  \else\ifx\ump@workflow\ump@wf@markdown
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{luatex}.}}}%
+  \else\ifx\ump@workflow\ump@wf@luatex
     \RequirePackage[smartEllipses,texMathDollars,texComments,%
                     rawAttribute,citations,pipeTables,fancyLists]{markdown}%
     \newcommand{\umpChapter}[1]{%
       \IfFileExists{md/##1.md}%
         {\markdownInput{md/##1.md}}%
         {\PackageError{umpthesis}%
-          {Fail sumber 'md/##1.md' tidak dijumpai (mod markdown)}%
+          {Fail sumber 'md/##1.md' tidak dijumpai (mod luatex)}%
           {Tulis fail itu dalam md/, atau pilih
            \string\umpWorkflow{latex} atau \string\umpWorkflow{pandoc}.}}}%
     \newcommand{\umpFrontmatter}[1]{%
       \IfFileExists{md/##1.md}%
         {\markdownInput{md/##1.md}}%
         {\PackageError{umpthesis}%
-          {Fail sumber 'md/##1.md' tidak dijumpai (mod markdown)}%
+          {Fail sumber 'md/##1.md' tidak dijumpai (mod luatex)}%
           {Tulis fail itu dalam md/, atau pilih
            \string\umpWorkflow{latex} atau \string\umpWorkflow{pandoc}.}}}%
   \else\ifx\ump@workflow\ump@wf@latex
@@ -324,18 +324,18 @@
         {\PackageError{umpthesis}%
           {Fail sumber 'tex/##1.tex' tidak dijumpai (mod latex)}%
           {Tulis fail itu dalam tex/, atau pilih
-           \string\umpWorkflow{markdown} atau \string\umpWorkflow{pandoc}.}}}%
+           \string\umpWorkflow{luatex} atau \string\umpWorkflow{pandoc}.}}}%
     \newcommand{\umpFrontmatter}[1]{%
       \IfFileExists{tex/##1.tex}%
         {\input{tex/##1}}%
         {\PackageError{umpthesis}%
           {Fail sumber 'tex/##1.tex' tidak dijumpai (mod latex)}%
           {Tulis fail itu dalam tex/, atau pilih
-           \string\umpWorkflow{markdown} atau \string\umpWorkflow{pandoc}.}}}%
+           \string\umpWorkflow{luatex} atau \string\umpWorkflow{pandoc}.}}}%
   \else
     \PackageError{umpthesis}%
       {Mod penulisan '\ump@workflow' tidak dikenali}%
-      {Guna \string\umpWorkflow{latex}, {markdown} atau {pandoc}.}%
+      {Guna \string\umpWorkflow{latex}, {luatex} atau {pandoc}.}%
   \fi\fi\fi
 }
 

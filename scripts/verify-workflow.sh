@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Uji satu mod penulisan dari awal dalam salinan bersih.
 set -euo pipefail
-MODE="${1:?usage: verify-workflow.sh latex|markdown|pandoc}"
-case "$MODE" in latex|markdown|pandoc) ;; *) echo "FAIL: mod tidak dikenali '$MODE'"; exit 2 ;; esac
+MODE="${1:?usage: verify-workflow.sh latex|luatex|pandoc}"
+case "$MODE" in latex|luatex|pandoc) ;; *) echo "FAIL: mod tidak dikenali '$MODE'"; exit 2 ;; esac
 
 # Pra-penerbangan: alat yang benar-benar digunakan oleh mod ini
 for tool in python3 pdftotext; do
@@ -10,7 +10,7 @@ for tool in python3 pdftotext; do
 done
 ENGINE=pdflatex
 EXTRA=()
-if [ "$MODE" = markdown ]; then ENGINE=lualatex; EXTRA=(-shell-escape); fi
+if [ "$MODE" = luatex ]; then ENGINE=lualatex; EXTRA=(-shell-escape); fi
 command -v "$ENGINE" > /dev/null 2>&1 || { echo "FAIL: enjin '$ENGINE' tidak dijumpai"; exit 1; }
 if [ "$MODE" = pandoc ]; then
   for tool in make pandoc; do
@@ -28,7 +28,7 @@ rm -f main.aux main.bbl main.blg main.out main.fls main.fdb_latexmk \
       main.toc main.lof main.lot main.pdf main.sym main.abbr main.app main.log
 
 # Tukar mod pada baris AKTIF sahaja (bukan yang dikomen). Gagal jika tiada baris aktif.
-python3 - "$MODE" <<'PY' || { echo "FAIL: tidak dapat set mod dalam main.tex (perlu baris aktif: \\umpWorkflow{latex|markdown|pandoc})"; exit 1; }
+python3 - "$MODE" <<'PY' || { echo "FAIL: tidak dapat set mod dalam main.tex (perlu baris aktif: \\umpWorkflow{latex|luatex|pandoc})"; exit 1; }
 import re, sys
 mode = sys.argv[1]
 pat = re.compile(r'^(\s*)\\umpWorkflow\{[a-z]+\}')
@@ -65,14 +65,14 @@ done
 case "$MODE" in
   pandoc)   grep -qF '(./gen/'             main.log || { echo "FAIL: mod pandoc tidak membaca gen/ (suis tidak berkesan)"; exit 1; } ;;
   latex)    grep -qF '(./tex/'             main.log || { echo "FAIL: mod latex tidak membaca tex/ (suis tidak berkesan)"; exit 1; } ;;
-  markdown) grep -qF '_markdown_main/'     main.log || { echo "FAIL: mod markdown tidak membaca md/ melalui pakej markdown"; exit 1; } ;;
+  luatex) grep -qF '_markdown_main/'     main.log || { echo "FAIL: mod luatex tidak membaca md/ melalui pakej markdown"; exit 1; } ;;
 esac
 case "$MODE" in
   pandoc)   [ -f gen/introduction.tex ] || { echo "FAIL: pandoc tidak menjana gen/introduction.tex"; exit 1; } ;;
   latex)    if [ -d gen ] || [ -d _markdown_main ]; then
               echo "FAIL: mod latex menggunakan laluan mod lain"; exit 1
             fi ;;
-  markdown) [ -d _markdown_main ] || { echo "FAIL: pakej markdown tidak dijalankan"; exit 1; } ;;
+  luatex) [ -d _markdown_main ] || { echo "FAIL: pakej markdown tidak dijalankan"; exit 1; } ;;
 esac
 
 [ -f main.pdf ] || { echo "FAIL: main.pdf tidak dijana"; exit 1; }

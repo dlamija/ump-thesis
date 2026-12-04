@@ -44,7 +44,7 @@ jobs:
         run: |
           WF=$(sed 's/%.*//' main.tex | grep -oE '\\umpWorkflow\{[a-z]+\}' | head -1 | sed 's/.*{\(.*\)}/\1/')
           case "$WF" in
-            latex|markdown|pandoc) ;;
+            latex|luatex|pandoc) ;;
             *)
               echo "::error::Invalid or missing \\umpWorkflow{...} in main.tex (got: '$WF'). Expected latex, markdown or pandoc."
               exit 1
@@ -75,8 +75,8 @@ jobs:
       # Mod markdown guna pakej LaTeX `markdown`, yang perlu LuaLaTeX (bukan
       # pdfLaTeX). Shell-escape datang daripada .latexmkrc, yang terpakai pada
       # semua mod. Tiada pandoc diperlukan di sini.
-      - name: Build PDF (markdown)
-        if: env.WORKFLOW == 'markdown'
+      - name: Build PDF (luatex)
+        if: env.WORKFLOW == 'luatex'
         uses: xu-cheng/latex-action@v3
         with:
           root_file: main.tex
