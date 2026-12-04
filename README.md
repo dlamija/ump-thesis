@@ -36,8 +36,8 @@ Writing workflows
 One switch in `main.tex` chooses where the report body comes from:
 
     \umpWorkflow{latex}      % tex/<name>.tex      <- default
-    \umpWorkflow{luatex}     % md/<name>.md, read by the `markdown` package (LuaLaTeX)
-    \umpWorkflow{pandoc}     % md/<name>.md -> gen/<name>.tex via pandoc
+    \umpWorkflow{markdown-luatex}   % md/<name>.md, read by the `markdown` package (LuaLaTeX)
+    \umpWorkflow{markdown-pandoc}   % md/<name>.md -> gen/<name>.tex via pandoc
 
 The default is `latex`: `tex/` is committed, so a fresh clone builds with
 plain `pdflatex` and no extra tools — which is also what Overleaf can do.
@@ -52,23 +52,23 @@ latex — plain LaTeX (default)
 Write `tex/*.tex`. No Markdown, no pandoc, no pre-generation. Builds
 anywhere with pdfLaTeX, including Overleaf.
 
-luatex — Markdown with LuaTeX (`markdown` package at compile time)
-------------------------------------------------------------------
+markdown-luatex — Markdown with LuaTeX (`markdown` package at compile time)
+-------------------------------------------------------------------------
 Write `md/*.md`. The class loads the `markdown` package and reads `md/` while
 compiling. This needs LuaLaTeX (not pdfLaTeX) plus `-shell-escape`;
 `.latexmkrc` already enables `-shell-escape` for every engine. Pipe tables
 are limited and there is no `longtable`.
 
-pandoc — md/ -> gen/ before compiling
--------------------------------------
+markdown-pandoc — md/ -> gen/ before compiling
+---------------------------------------------
 Write `md/*.md`, generate LaTeX, then compile:
 
     make md     # md/*.md -> gen/*.tex
     make pdf    # makes gen/ (pandoc mode only), then latexmk -> main.pdf
 
-Choosing pandoc means running `make md` first (pandoc must be installed),
+Choosing markdown-pandoc means running `make md` first (pandoc must be installed),
 because `gen/` is git-ignored. `make pdf` only depends on `md` when
-`main.tex` selects pandoc; latex and luatex mode build without pandoc.
+`main.tex` selects markdown-pandoc; latex and markdown-luatex build without pandoc.
 Supported/pinned pandoc version: 3.1.11.
 
 Advantages of this mode:
@@ -81,7 +81,7 @@ If you cannot run pandoc (for example on Overleaf), use the default `latex`
 mode, or run `make md` on a machine that has pandoc and commit the generated
 `gen/*.tex` files (remove `gen/` from `.gitignore` in that case).
 
-What works in md/ (pandoc and luatex modes, i.e. Markdown with Pandoc / with LuaTeX)
+What works in md/ (markdown-pandoc and markdown-luatex, i.e. Markdown with Pandoc / with LuaTeX)
 =============================================
 
 Supported and rendered correctly:
