@@ -4,8 +4,8 @@ set -euo pipefail
 MODE="${1:?usage: verify-workflow.sh latex|markdown|pandoc}"
 case "$MODE" in latex|markdown|pandoc) ;; *) echo "FAIL: mod tidak dikenali '$MODE'"; exit 2 ;; esac
 
-# Pra-penerbangan: alat mesti ada, jika tidak mesej FAIL yang jelas
-for tool in python3 make pdftotext; do
+# Pra-penerbangan: alat yang benar-benar digunakan oleh mod ini
+for tool in python3 pdftotext; do
   command -v "$tool" > /dev/null 2>&1 || { echo "FAIL: '$tool' tidak dijumpai"; exit 1; }
 done
 ENGINE=pdflatex
@@ -13,7 +13,9 @@ EXTRA=()
 if [ "$MODE" = markdown ]; then ENGINE=lualatex; EXTRA=(-shell-escape); fi
 command -v "$ENGINE" > /dev/null 2>&1 || { echo "FAIL: enjin '$ENGINE' tidak dijumpai"; exit 1; }
 if [ "$MODE" = pandoc ]; then
-  command -v pandoc > /dev/null 2>&1 || { echo "FAIL: 'pandoc' tidak dijumpai"; exit 1; }
+  for tool in make pandoc; do
+    command -v "$tool" > /dev/null 2>&1 || { echo "FAIL: '$tool' tidak dijumpai (diperlukan mod pandoc)"; exit 1; }
+  done
 fi
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,10 +25,10 @@ cp -R "$SRC/." "$WORK/report"
 cd "$WORK/report"
 rm -rf gen _markdown_main
 rm -f main.aux main.bbl main.blg main.out main.fls main.fdb_latexmk \
-      main.toc main.lof main.lot main.pdf main.sym main.abbr main.app
+      main.toc main.lof main.lot main.pdf main.sym main.abbr main.app main.log
 
 # Tukar mod pada baris AKTIF sahaja (bukan yang dikomen). Gagal jika tiada baris aktif.
-python3 - "$MODE" <<'PY' || { echo "FAIL: tidak dapat set mod dalam main.tex (tiada baris aktif \\umpWorkflow)"; exit 1; }
+python3 - "$MODE" <<'PY' || { echo "FAIL: tidak dapat set mod dalam main.tex (perlu baris aktif: \\umpWorkflow{latex|markdown|pandoc})"; exit 1; }
 import re, sys
 mode = sys.argv[1]
 pat = re.compile(r'^(\s*)\\umpWorkflow\{[a-z]+\}')
@@ -57,18 +59,28 @@ for pass in 4 5; do
     || { echo "FAIL: $MODE tidak compile (pass $pass)"; exit 1; }
 done
 
-# Bukti khusus mod: mod itu benar-benar digunakan, bukan sekadar berjaya compile
+# Bukti khusus mod: log LaTeX mesti menunjukkan fail sumber yang betul telah dibaca.
+# Ini membuktikan suis benar-benar mengubah laluan, bukan sekadar berjaya compile.
+[ -f main.log ] || { echo "FAIL: main.log tidak dijana"; exit 1; }
+case "$MODE" in
+  pandoc)   grep -qF '(./gen/'             main.log || { echo "FAIL: mod pandoc tidak membaca gen/ (suis tidak berkesan)"; exit 1; } ;;
+  latex)    grep -qF '(./tex/'             main.log || { echo "FAIL: mod latex tidak membaca tex/ (suis tidak berkesan)"; exit 1; } ;;
+  markdown) grep -qF '_markdown_main/'     main.log || { echo "FAIL: mod markdown tidak membaca md/ melalui pakej markdown"; exit 1; } ;;
+esac
 case "$MODE" in
   pandoc)   [ -f gen/introduction.tex ] || { echo "FAIL: pandoc tidak menjana gen/introduction.tex"; exit 1; } ;;
-  markdown) [ -d _markdown_main ]       || { echo "FAIL: pakej markdown tidak dijalankan"; exit 1; } ;;
   latex)    if [ -d gen ] || [ -d _markdown_main ]; then
               echo "FAIL: mod latex menggunakan laluan mod lain"; exit 1
             fi ;;
+  markdown) [ -d _markdown_main ] || { echo "FAIL: pakej markdown tidak dijalankan"; exit 1; } ;;
 esac
 
 [ -f main.pdf ] || { echo "FAIL: main.pdf tidak dijana"; exit 1; }
 TEXT="$(pdftotext -layout main.pdf -)" || { echo "FAIL: pdftotext gagal"; exit 1; }
 for marker in "DEDICATION" "ACKNOWLEDGEMENTS" "ABSTRAK" "ABSTRACT" "CHAPTER 1" "CHAPTER 2" "CHAPTER 3"; do
-  printf '%s' "$TEXT" | grep -q "$marker" || { echo "FAIL: $MODE kehilangan '$marker'"; exit 1; }
+  case "$TEXT" in
+    *"$marker"*) ;;
+    *) echo "FAIL: $MODE kehilangan '$marker'"; exit 1 ;;
+  esac
 done
 echo "PASS: $MODE"
