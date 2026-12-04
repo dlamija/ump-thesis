@@ -1029,6 +1029,11 @@
 \newcommand{\umpAppendix}[1]{%
     \refstepcounter{umpappendix}%
     \label{app:\Alph{umpappendix}}%
+    % Reset and relabel floats so appendix tables read B.1, B.2...
+    \setcounter{table}{0}\setcounter{figure}{0}\setcounter{equation}{0}%
+    \renewcommand{\thetable}{\Alph{umpappendix}.\arabic{table}}%
+    \renewcommand{\thefigure}{\Alph{umpappendix}.\arabic{figure}}%
+    \renewcommand{\theequation}{\Alph{umpappendix}.\arabic{equation}}%
 
     \clearpage
     \phantomsection
