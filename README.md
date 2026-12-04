@@ -81,6 +81,53 @@ If you cannot run pandoc (for example on Overleaf), use the default `latex`
 mode, or run `make md` on a machine that has pandoc and commit the generated
 `gen/*.tex` files (remove `gen/` from `.gitignore` in that case).
 
+What works in md/ (pandoc and markdown modes)
+=============================================
+
+Supported and rendered correctly:
+
+| Markdown | Result |
+|---|---|
+| `#`, `##`, `###` | chapter / section / subsection, auto-labelled |
+| `### Title {#sec:x}` | explicit label, referenceable |
+| `*italic*`, `**bold**`, `***both***` | text styles |
+| `` `code` `` | `\texttt` |
+| `H~2~O`, `x^2^` | subscript / superscript |
+| `- bullet`, nested | multi-level lists |
+| `1.` with nested `a.` | numbered then alpha lists |
+| `- [ ]`, `- [x]` | checkbox / ticked box |
+| `Term` + `: Definition` | definition list |
+| pipe table + `: Caption {#tab:x}` | numbered table, enters List of Tables |
+| `$x$`, `$$...$$` | inline and display maths |
+| `> quote` | block quote |
+| `[^1]` | real footnote |
+| `[@key]`, `@key` | `\citep` / `\citet` (APA round brackets) |
+| `![Caption](f.png){#fig:x width=3cm}` | numbered figure, enters List of Figures |
+| `[text](https://url)`, `<https://url>` | clickable hyperlink |
+| `| line` (line block) | line break without a new paragraph |
+| `\textbf{...}`, `{=latex}` blocks | passed through to LaTeX |
+
+Needs one preamble line already present in `main.tex`:
+
+    \usepackage{soul}     % supplies \st, which pandoc emits for ~~strikethrough~~
+
+Do NOT rely on these — they fail in ways students find confusing:
+
+- **YAML metadata** (`---` / `title:` / `author:` / `---` at the top of a
+  file) is DROPPED when converting a chapter fragment. Put front-matter in
+  `main.tex`, not in the chapter file.
+- **Fenced divs** (`::: {.note}`) keep their body text but lose all styling —
+  no box, no colour. Use a `{=latex}` block with `tcolorbox` if you need a
+  real callout.
+- **Raw LaTeX that needs an unloaded package** (`\SI{5}{\metre}` from `siunitx`,
+  `\rowcolor`, `\multicolumn` outside a `{=latex}` block) stops the build with
+  "Undefined control sequence". The class loads: `newtx`, `geometry`,
+  `hyperref`, `booktabs`, `longtable`, `graphicx`, `tabularx`, `caption`,
+  `enumitem`, `tocloft`, `tikz`, `amssymb`, `soul`. Anything else must be added
+  to `main.tex` first, or written inside a `{=latex}` block.
+- **Tables with merged cells, coloured columns, or images inside cells** are
+  not expressible as a pipe table. Fall back to a `{=latex}` block.
+
 Raw LaTeX escape hatch
 ----------------------
 All three workflows accept a fenced block that passes straight through:
