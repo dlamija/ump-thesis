@@ -23,21 +23,21 @@
 % Saiz: chart dibalut \resizebox supaya PASTI muat \textwidth (portrait A4).
 % Guna dalam md/*.md:  \input{gantt-psm}  di dalam blok {=latex}
 % --------------------------------------------------------------
-\resizebox{\textwidth}{!}{%
+\resizebox{\linewidth}{!}{%
 \begin{ganttchart}[
     hgrid, vgrid={*{6}{draw=none}, dotted},
-    x unit=4.25mm, y unit title=5.5mm, y unit chart=4.6mm,
+    x unit=4.25mm, y unit title=5.8mm, y unit chart=5.0mm,
     title/.append style={draw=none, fill=blue!8},
-    title label font=\scriptsize\bfseries,
+    title label font=\footnotesize\bfseries,
     title label node/.append style={below=-1.3ex},
     bar/.append style={fill=blue!45},
-    bar height=.45,
-    bar label font=\scriptsize,
+    bar height=.5,
+    bar label font=\footnotesize,
     group/.append style={fill=blue!45, draw=blue!60!black},
-    group height=.35,
+    group height=.38,
     group peaks width={.2},
     milestone/.append style={fill=red!65},
-    milestone label font=\scriptsize,
+    milestone label font=\footnotesize,
     milestone label node/.append style={above=-3.6ex, anchor=south west, xshift=-0.5ex, yshift=0.4ex},
         link/.style={->, thick}
 ]{1}{38}
