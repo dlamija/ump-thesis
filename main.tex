@@ -4,6 +4,9 @@
 %---------------------------------------------------------%
 \documentclass[english]{umpthesis}
 
+% ---- Pilih cara penulisan: latex | markdown | pandoc ----
+\umpWorkflow{pandoc}
+
 % [Thesis Guide 2019, Table 2.3] Margin Specifications
 \geometry{
     top=25mm,
@@ -22,34 +25,10 @@
 \setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % professional three-line tables
 \usepackage{caption}    % \captionof for tables in markdown
-\usepackage{longtable}  % pandoc pipe tables
 \usepackage{pgfgantt}   % Gantt charts (for appendix)
 \usepackage{pdflscape}  % landscape pages (for appendix)
 \usepackage{tikz}        % flowcharts and diagrams
 \usetikzlibrary{arrows.meta,shapes.geometric,positioning}
-
-%---------------------------------------------------------%
-%   Markdown workflow                                      %
-%---------------------------------------------------------%
-% (A) PANDOC (default): md/*.md ditukar ke gen/*.tex oleh
-%     `make md`, kemudian \input{gen/...}. Tiada shell-escape.
-% (B) MARKDOWN PACKAGE: buang komen \usepackage{markdown} di
-%     bawah dan guna \markdownInput{md/...}. Perlu -shell-escape.
-%---------------------------------------------------------%
-% (B) markdown package — aktifkan hanya untuk workflow B
-% \usepackage[
-%     smartEllipses,
-%     texMathDollars,
-%     texComments,
-%     rawAttribute,
-%     citations,
-%     pipeTables,
-%     fancyLists
-% ]{markdown}
-
-% Pandoc emits \tightlist for tight lists (harmless if unused)
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -121,34 +100,23 @@
     \maketitle
 
     % [3.2.3] Dedication (Optional)
-    % (A) PANDOC workflow (default)
     \begin{dedication}
-        \input{gen/dedication}
+        \umpFrontmatter{dedication}
     \end{dedication}
-    % (B) markdown package workflow
-    % \begin{dedication}\markdownInput{md/dedication.md}\end{dedication}
-    % (C) fully LaTeX workflow
-    % \input{tex/dedication}
 
     % [3.2.4] Acknowledgements
     \begin{acknowledge}
-        \input{gen/acknowledgement}
+        \umpFrontmatter{acknowledgement}
     \end{acknowledge}
-    % (B) \begin{acknowledge}\markdownInput{md/acknowledgement.md}\end{acknowledge}
-    % (C) \input{tex/acknowledgement}
 
     % [3.2.5] ABSTRAK then ABSTRACT
     \begin{abstrak}
-        \input{gen/abstrak}
+        \umpFrontmatter{abstrak}
     \end{abstrak}
-    % (B) \begin{abstrak}\markdownInput{md/abstrak.md}\end{abstrak}
-    % (C) \input{tex/abstrak}
 
     \begin{abstract}
-        \input{gen/abstract}
+        \umpFrontmatter{abstract}
     \end{abstract}
-    % (B) \begin{abstract}\markdownInput{md/abstract.md}\end{abstract}
-    % (C) \input{tex/abstract}
 
     % [3.2.6] Table of Contents
     % Option [a] = wide spacing between entries (blank line between entries)
@@ -171,22 +139,11 @@
     \listofappendices
     
     % [3.3] Main Text
-    % (A) PANDOC workflow (default): md/*.md -> gen/*.tex oleh `make md`
     \mainmatter
 
-    \input{gen/introduction}
-    \input{gen/literature}
-    \input{gen/methodologies}
-
-    % (B) markdown package workflow (needs -shell-escape)
-    % \markdownInput{md/introduction.md}
-    % \markdownInput{md/literature.md}
-    % \markdownInput{md/methodologies.md}
-
-    % (C) fully LaTeX workflow
-    % \input{tex/introduction}
-    % \input{tex/literature}
-    % \input{tex/methodologies}
+    \umpChapter{introduction}
+    \umpChapter{literature}
+    \umpChapter{methodologies}
 
 % [3.5] References (APA author-year)
     \bibliographystyle{plainnat}
