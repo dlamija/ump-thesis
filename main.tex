@@ -22,21 +22,34 @@
 \setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % professional three-line tables
 \usepackage{caption}    % \captionof for tables in markdown
+\usepackage{longtable}  % pandoc pipe tables
 \usepackage{pgfgantt}   % Gantt charts (for appendix)
 \usepackage{pdflscape}  % landscape pages (for appendix)
 \usepackage{tikz}        % flowcharts and diagrams
 \usetikzlibrary{arrows.meta,shapes.geometric,positioning}
 
-% Markdown package
-\usepackage[
-    smartEllipses,
-    texMathDollars,
-    texComments,
-    rawAttribute,
-    citations,
-    pipeTables,
-    fancyLists
-]{markdown}
+%---------------------------------------------------------%
+%   Markdown workflow                                      %
+%---------------------------------------------------------%
+% (A) PANDOC (default): md/*.md ditukar ke gen/*.tex oleh
+%     `make md`, kemudian \input{gen/...}. Tiada shell-escape.
+% (B) MARKDOWN PACKAGE: buang komen \usepackage{markdown} di
+%     bawah dan guna \markdownInput{md/...}. Perlu -shell-escape.
+%---------------------------------------------------------%
+% (B) markdown package — aktifkan hanya untuk workflow B
+% \usepackage[
+%     smartEllipses,
+%     texMathDollars,
+%     texComments,
+%     rawAttribute,
+%     citations,
+%     pipeTables,
+%     fancyLists
+% ]{markdown}
+
+% Pandoc emits \tightlist for tight lists (harmless if unused)
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -107,32 +120,35 @@
     % [3.2.2] Title Page
     \maketitle
 
-    % [3.2.3] Dedication (Optional) - marker in main, text in md/
+    % [3.2.3] Dedication (Optional)
+    % (A) PANDOC workflow (default)
     \begin{dedication}
-        \markdownInput{md/dedication.md}
+        \input{gen/dedication}
     \end{dedication}
-    % Alternative: fully LaTeX workflow
+    % (B) markdown package workflow
+    % \begin{dedication}\markdownInput{md/dedication.md}\end{dedication}
+    % (C) fully LaTeX workflow
     % \input{tex/dedication}
 
-    % [3.2.4] Acknowledgements - marker in main, text in md/
+    % [3.2.4] Acknowledgements
     \begin{acknowledge}
-        \markdownInput{md/acknowledgement.md}
+        \input{gen/acknowledgement}
     \end{acknowledge}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/acknowledgement}
+    % (B) \begin{acknowledge}\markdownInput{md/acknowledgement.md}\end{acknowledge}
+    % (C) \input{tex/acknowledgement}
 
-    % [3.2.5] ABSTRAK then ABSTRACT - marker in main, text in md/
+    % [3.2.5] ABSTRAK then ABSTRACT
     \begin{abstrak}
-        \markdownInput{md/abstrak.md}
+        \input{gen/abstrak}
     \end{abstrak}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/abstrak}
+    % (B) \begin{abstrak}\markdownInput{md/abstrak.md}\end{abstrak}
+    % (C) \input{tex/abstrak}
 
     \begin{abstract}
-        \markdownInput{md/abstract.md}
+        \input{gen/abstract}
     \end{abstract}
-    % Alternative: fully LaTeX workflow
-    % \input{tex/abstract}
+    % (B) \begin{abstract}\markdownInput{md/abstract.md}\end{abstract}
+    % (C) \input{tex/abstract}
 
     % [3.2.6] Table of Contents
     % Option [a] = wide spacing between entries (blank line between entries)
@@ -154,21 +170,23 @@
     % List of Appendices
     \listofappendices
     
-    % [3.3] Main Text - Markdown chapters
-    % Pelajar boleh tulis bab dalam Markdown (md/*.md).
-    % Jika nak guna LaTeX penuh, komen \markdownInput dan
-    % buka semula \input{tex/...} di bawah.
+    % [3.3] Main Text
+    % (A) PANDOC workflow (default): md/*.md -> gen/*.tex oleh `make md`
     \mainmatter
 
-    \markdownInput{md/introduction.md}
-    \markdownInput{md/literature.md}
-    \markdownInput{md/methodologies.md}
+    \input{gen/introduction}
+    \input{gen/literature}
+    \input{gen/methodologies}
 
-    % [3.3] Main Text - alternative: fully LaTeX chapters
+    % (B) markdown package workflow (needs -shell-escape)
+    % \markdownInput{md/introduction.md}
+    % \markdownInput{md/literature.md}
+    % \markdownInput{md/methodologies.md}
+
+    % (C) fully LaTeX workflow
     % \input{tex/introduction}
     % \input{tex/literature}
     % \input{tex/methodologies}
-    % (List of abbreviations may also be filled in tex/abbrevia.tex)
 
 % [3.5] References (APA author-year)
     \bibliographystyle{plainnat}

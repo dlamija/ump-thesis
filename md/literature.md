@@ -43,22 +43,13 @@ This section reviews three existing systems that are relevant to the proposed so
 
 Table \ref{tab:comparison} summarises the comparison of the three existing systems.
 
-``` {=latex}
-\begin{table}[htbp]
-\centering
-\caption{Comparison of existing systems}
-\label{tab:comparison}
-\begin{tabular}{llll}
-\hline
-Feature & System A & System B & System C \\
-\hline
-Accuracy & High & Medium & Low \\
-Speed & Fast & Moderate & Slow \\
-Cost & Low & Medium & High \\
-\hline
-\end{tabular}
-\end{table}
-```
+| Feature  | System A | System B | System C |
+|----------|----------|----------|----------|
+| Accuracy | High     | Medium   | Low      |
+| Speed    | Fast     | Moderate | Slow     |
+| Cost     | Low      | Medium   | High     |
+
+: Comparison of existing systems {#tab:comparison}
 
 ## Summary
 

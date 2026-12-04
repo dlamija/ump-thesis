@@ -1,0 +1,51 @@
+#---------------------------------------------------------#
+#  Makefile — Markdown (Pandoc) -> LaTeX -> PDF            #
+#                                                          #
+#    make md    tukar md/*.md  ->  gen/*.tex               #
+#    make pdf   tukar + compile main.tex -> main.pdf       #
+#    make clean buang fail sementara                       #
+#                                                          #
+#  Pelajar tulis Markdown dalam md/ sahaja. Fail dalam     #
+#  gen/ dijana semula setiap kali, JANGAN edit tangan.     #
+#---------------------------------------------------------#
+
+PANDOC   ?= pandoc
+MAIN     := main
+MD_DIR   := md
+GEN_DIR  := gen
+
+MD_FILES := $(wildcard $(MD_DIR)/*.md)
+GEN_TEX  := $(patsubst $(MD_DIR)/%.md,$(GEN_DIR)/%.tex,$(MD_FILES))
+
+# --top-level-division=chapter : '#' jadi \chapter{...}
+# --natbib                     : [@key] jadi \citep{key}
+# --syntax-highlighting=none   : elak pakage Shaded/Highlighting
+PANDOC_FLAGS := -f markdown -t latex \
+                --top-level-division=chapter \
+                --natbib \
+                --syntax-highlighting=none
+
+.PHONY: all md pdf clean distclean
+
+all: pdf
+
+# Setiap .md -> .tex (hanya bila .md lebih baru)
+$(GEN_DIR)/%.tex: $(MD_DIR)/%.md | $(GEN_DIR)
+	$(PANDOC) $(PANDOC_FLAGS) -o $@ $<
+
+$(GEN_DIR):
+	mkdir -p $(GEN_DIR)
+
+md: $(GEN_TEX)
+
+pdf: md
+	latexmk -pdf -interaction=nonstopmode $(MAIN).tex
+
+# -c (huruf kecil): buang fail bantu Sahaja, PDF kekal.
+# JANGAN guna -C: ia memadam SEMUA *.pdf dalam folder, termasuk
+# Panduan-Format-PSM-UMP.pdf.
+clean:
+	latexmk -c $(MAIN).tex 2>/dev/null || true
+
+distclean: clean
+	rm -rf $(GEN_DIR)
