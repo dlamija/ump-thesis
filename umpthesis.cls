@@ -286,16 +286,52 @@
     \RequirePackage{longtable}%
     \providecommand{	ightlist}{%
       \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}%
-    \newcommand{\umpChapter}[1]{\input{gen/##1}}%
-    \newcommand{\umpFrontmatter}[1]{\input{gen/##1}}%
+    \newcommand{\umpChapter}[1]{%
+      \IfFileExists{gen/##1.tex}%
+        {\input{gen/##1}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'gen/##1.tex' tidak dijumpai (mod pandoc); jalankan 'make md' atau pilih mod lain}%
+          {Jalankan 'make md' untuk menjana gen/ daripada md/, atau pilih
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{markdown}.}}}%
+    \newcommand{\umpFrontmatter}[1]{%
+      \IfFileExists{gen/##1.tex}%
+        {\input{gen/##1}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'gen/##1.tex' tidak dijumpai (mod pandoc); jalankan 'make md' atau pilih mod lain}%
+          {Jalankan 'make md' untuk menjana gen/ daripada md/, atau pilih
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{markdown}.}}}%
   \else\ifx\ump@workflow\ump@wf@markdown
     \RequirePackage[smartEllipses,texMathDollars,texComments,%
                     rawAttribute,citations,pipeTables,fancyLists]{markdown}%
-    \newcommand{\umpChapter}[1]{\markdownInput{md/##1.md}}%
-    \newcommand{\umpFrontmatter}[1]{\markdownInput{md/##1.md}}%
+    \newcommand{\umpChapter}[1]{%
+      \IfFileExists{md/##1.md}%
+        {\markdownInput{md/##1.md}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'md/##1.md' tidak dijumpai (mod markdown)}%
+          {Tulis fail itu dalam md/, atau pilih
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{pandoc}.}}}%
+    \newcommand{\umpFrontmatter}[1]{%
+      \IfFileExists{md/##1.md}%
+        {\markdownInput{md/##1.md}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'md/##1.md' tidak dijumpai (mod markdown)}%
+          {Tulis fail itu dalam md/, atau pilih
+           \string\umpWorkflow{latex} atau \string\umpWorkflow{pandoc}.}}}%
   \else\ifx\ump@workflow\ump@wf@latex
-    \newcommand{\umpChapter}[1]{\input{tex/##1}}%
-    \newcommand{\umpFrontmatter}[1]{\input{tex/##1}}%
+    \newcommand{\umpChapter}[1]{%
+      \IfFileExists{tex/##1.tex}%
+        {\input{tex/##1}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'tex/##1.tex' tidak dijumpai (mod latex)}%
+          {Tulis fail itu dalam tex/, atau pilih
+           \string\umpWorkflow{markdown} atau \string\umpWorkflow{pandoc}.}}}%
+    \newcommand{\umpFrontmatter}[1]{%
+      \IfFileExists{tex/##1.tex}%
+        {\input{tex/##1}}%
+        {\PackageError{umpthesis}%
+          {Fail sumber 'tex/##1.tex' tidak dijumpai (mod latex)}%
+          {Tulis fail itu dalam tex/, atau pilih
+           \string\umpWorkflow{markdown} atau \string\umpWorkflow{pandoc}.}}}%
   \else
     \PackageError{umpthesis}%
       {Mod penulisan '\ump@workflow' tidak dikenali}%

@@ -30,41 +30,52 @@ Description
  iii. Student Declaration Form
   iv. Supervisor Declaration Form
 
-Markdown workflows
-==================
+Writing workflows
+=================
 
-Three ways to write the report body. Choose one in `main.tex`.
+One switch in `main.tex` chooses where the report body comes from:
 
-(A) Pandoc — DEFAULT
----------------------
-Write `md/*.md`, then generate LaTeX into `gen/` before compiling:
+    \umpWorkflow{latex}      % tex/<name>.tex
+    \umpWorkflow{markdown}   % md/<name>.md, read by the `markdown` package (LuaLaTeX)
+    \umpWorkflow{pandoc}     % md/<name>.md -> gen/<name>.tex via pandoc
 
-    make md     # md/*.md  -> gen/*.tex
-    make pdf    # make md, then latexmk -> main.pdf
+Keep exactly ONE active line; comment out the others with `%`. The class
+turns `\umpChapter{introduction}` and `\umpFrontmatter{dedication}` into the
+right source call for the selected mode. A missing source file stops the
+build with an error naming the expected file.
 
-`main.tex` uses `\input{gen/introduction}` etc. The generated files are
-git-ignored: run `make md` once after cloning.
+latex — plain LaTeX
+-------------------
+Write `tex/*.tex`. No Markdown, no pandoc, no pre-generation. This is the
+mode to use on Overleaf, which cannot run pandoc.
 
-Advantages over the markdown package:
+markdown — `markdown` package at compile time
+---------------------------------------------
+Write `md/*.md`. The class loads the `markdown` package and reads `md/` while
+compiling. This needs LuaLaTeX (not pdfLaTeX); `.latexmkrc` already selects
+`-shell-escape` for every engine. Pipe tables are limited and there is no
+`longtable`.
+
+pandoc — md/ -> gen/ before compiling
+-------------------------------------
+Write `md/*.md`, generate LaTeX, then compile:
+
+    make md     # md/*.md -> gen/*.tex
+    make pdf    # makes gen/ (pandoc mode only), then latexmk -> main.pdf
+
+`gen/` is git-ignored, so run `make md` once after cloning. `make pdf` only
+depends on `md` when `main.tex` selects pandoc; in latex and markdown mode it
+builds without pandoc installed. Supported/pinned pandoc version: 3.1.11.
+
+Advantages of this mode:
  - pipe tables become real `longtable` + `booktabs` (three-line tables,
    caption above, no vertical rules)
  - `[@key]` becomes `\citep{key}` via `--natbib`
  - `#` becomes `\chapter{...}` via `--top-level-division=chapter`
- - no `-shell-escape` needed at compile time
 
-Requires `pandoc` (tested with 3.14) and `longtable` in the preamble.
-
-(B) markdown package — at compile time
---------------------------------------
-Uncomment `\usepackage[...]{markdown}` in `main.tex` and use
-`\markdownInput{md/introduction.md}`. Needs `-shell-escape` on every
-pdflatex run (already set in `.latexmkrc`). Simpler, but pipe tables are
-limited and there is no `longtable`.
-
-(C) Fully LaTeX
----------------
-Write `tex/*.tex` and use `\input{tex/introduction}`. No Markdown, no
-Pandoc, no shell-escape.
+On Overleaf, either switch to `latex` mode and write `tex/`, or run
+`make md` locally and commit the generated `gen/*.tex` files (remove `gen/`
+from `.gitignore` in that case) — Overleaf cannot run pandoc itself.
 
 Raw LaTeX escape hatch
 ----------------------

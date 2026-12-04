@@ -4,7 +4,10 @@
 %---------------------------------------------------------%
 \documentclass[english]{umpthesis}
 
-% ---- Pilih cara penulisan: latex | markdown | pandoc ----
+% ---- WAJIB: pilih sumber penulisan; satu baris aktif sahaja ----
+%   latex    -> tex/<nama>.tex
+%   markdown -> md/<nama>.md melalui pakej markdown (LuaLaTeX)
+%   pandoc   -> md/<nama>.md -> gen/<nama>.tex (jalankan `make md`)
 \umpWorkflow{pandoc}
 
 % [Thesis Guide 2019, Table 2.3] Margin Specifications
@@ -24,7 +27,7 @@
 \usepackage{natbib}     % author-year citations
 \setcitestyle{round}    % APA 6th: (Author, Year), not [Author, Year]
 \usepackage{booktabs}   % professional three-line tables
-\usepackage{caption}    % \captionof for tables in markdown
+\usepackage{caption}    % \captionof for tables
 \usepackage{pgfgantt}   % Gantt charts (for appendix)
 \usepackage{pdflscape}  % landscape pages (for appendix)
 \usepackage{tikz}        % flowcharts and diagrams

@@ -37,11 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Baca mod daripada baris aktif tunggal. Jika tiada baris, $WF kosong
-      # dan case di bawah menolaknya — kita tidak pernah pilih mod secara senyap.
+      # Baca mod daripada baris aktif tunggal. Komen (%) dibuang dahulu supaya
+      # baris lama yang dikomen di atas baris aktif tidak mengelirukan CI.
+      # Jika tiada baris aktif, $WF kosong dan case di bawah menolaknya.
       - name: Detect writing mode
         run: |
-          WF=$(grep -oE '\\umpWorkflow\{[a-z]+\}' main.tex | head -1 | sed 's/.*{\(.*\)}/\1/')
+          WF=$(sed 's/%.*//' main.tex | grep -oE '\\umpWorkflow\{[a-z]+\}' | head -1 | sed 's/.*{\(.*\)}/\1/')
           case "$WF" in
             latex|markdown|pandoc) ;;
             *)
@@ -99,7 +100,7 @@ jobs:
           root_file: main.tex
 
       - name: Upload PDF
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: main-pdf-${{ env.WORKFLOW }}
