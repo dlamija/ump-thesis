@@ -27,3 +27,6 @@ main.luabridge.lua
 
 # Fail sistem macOS
 .DS_Store
+
+# Superpowers SDD scratch (bukan untuk commit)
+.superpowers/
