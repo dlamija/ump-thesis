@@ -28,7 +28,7 @@ PANDOC_FLAGS := -f markdown -t latex \
                 --natbib \
                 $(PANDOC_HL)
 
-.PHONY: all md pdf clean distclean
+.PHONY: all check md pdf clean distclean
 
 all: pdf
 
@@ -39,7 +39,13 @@ $(GEN_DIR)/%.tex: $(MD_DIR)/%.md | $(GEN_DIR)
 $(GEN_DIR):
 	mkdir -p $(GEN_DIR)
 
-md: $(GEN_TEX)
+# Gagal awal kalau pandoc tiada. Tanpa ini, `make md` pada mesin tanpa
+# pandoc hanya cetak "Nothing to be done" bila gen/ sudah wujud (diam).
+check:
+	@command -v $(PANDOC) >/dev/null 2>&1 || \
+	  { echo "FAIL: $(PANDOC) tidak dijumpai -- mod pandoc perlukan pandoc dalam PATH"; exit 1; }
+
+md: check $(GEN_TEX)
 
 pdf: md
 	latexmk -pdf -interaction=nonstopmode $(MAIN).tex
