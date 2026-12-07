@@ -107,6 +107,18 @@ Supported and rendered correctly:
 | `| line` (line block) | line break without a new paragraph |
 | `\textbf{...}`, `{=latex}` blocks | passed through to LaTeX |
 
+All three modes resolve images relative to the **repo root**, so put every
+report image in `figures/` and reference it as `figures/name.png`:
+
+    ![The system architecture](figures/architecture.png){#fig:arch}
+
+Keep the path relative (never `/figures/...` or `../figures/...`) so it works
+the same in every mode and on Overleaf. `figures/` is committed, like `tex/`.
+
+Note: pandoc 3.2.1+ wraps images in `\pandocbounded` (to keep them inside the
+text block); `main.tex` defines that command, and pandoc 3.1.11 (the CI pin)
+does not emit it. Both versions therefore work.
+
 Needs one preamble line already present in `main.tex`:
 
     \usepackage{soul}     % supplies \st, which pandoc emits for ~~strikethrough~~

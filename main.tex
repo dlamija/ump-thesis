@@ -38,6 +38,11 @@
 \usepackage{tikz}        % flowcharts and diagrams
 \usetikzlibrary{arrows.meta,shapes.geometric,positioning}
 
+% pandoc (3.2.1+) wraps images in \pandocbounded to keep them inside the
+% text block. pandoc 3.1.11 (the CI pin) does not emit it, so this stub
+% keeps both versions working.
+\providecommand{\pandocbounded}[1]{#1}
+
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
 \pagenumbering{roman}
