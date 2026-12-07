@@ -7,6 +7,40 @@ The LaTex class for Universiti Malaysia Pahang
 
 -- Used at your own risk!
 
+Start your thesis
+=================
+
+This repository is a TEMPLATE, not a place to write. Do not clone it and
+write inside the clone: your commits would belong to your own copy anyway,
+and it is easy to confuse the two.
+
+1. On GitHub, open https://github.com/dlamija/ump-thesis and click
+   "Use this template" -> "Create a new repository".
+2. Name it for yourself, for example `thesis-<yourname>`, and choose
+   Private if you do not want your writing public.
+3. Clone YOUR new repository (not this one):
+
+       git clone git@github.com:<you>/thesis-<yourname>.git
+       cd thesis-<yourname>
+
+4. Edit `main.tex`, `md/`, `tex/`, `bib/`, and add your images to
+   `figures/`. Commit and push to YOUR repository as usual.
+5. Run `git remote -v` any time you are unsure which repository you are
+   pushing to.
+
+`assets/` is for local files that must not be committed (raw data, private
+images); it is git-ignored.
+
+Pulling template updates later: this template changes over time. From your
+own repository you can add this one as a second remote and merge a specific
+release when you want the newer class:
+
+    git remote add template git@github.com:dlamija/ump-thesis.git
+    git fetch template
+    git merge template/master     # resolve conflicts in your own content
+
+Never push to `template` (or to this repository) from your thesis.
+
 Description
 ===========
 
