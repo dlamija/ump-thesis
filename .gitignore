@@ -25,6 +25,11 @@ _markdown_main/
 *.markdown.*
 main.luabridge.lua
 
+# Fail tempatan: apa-apa yang diimport tetapi tidak untuk commit
+# (data mentah, gambar peribadi, kerja sementara, dsb.). Letak di sini
+# supaya git tidak menjejaknya.
+assets/
+
 # Fail sistem macOS
 .DS_Store
 
